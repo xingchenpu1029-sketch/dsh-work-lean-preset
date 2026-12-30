@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Lean PTC & Performance Suite",
+    "description": "High-efficiency Lean PTC preset with multi-plugin tool governance, KV-cache anti-churn shield, cold-start storage concurrency tuning, /lean diagnostics & safe orphan cache cleaner, and zero-polling SSE Session Relay (/handover)."
+  }
+}

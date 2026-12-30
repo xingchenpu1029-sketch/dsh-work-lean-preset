@@ -1,0 +1,70 @@
+{
+  "name": "@local/dsh-work-lean-preset",
+  "version": "3.0.0",
+  "license": "MIT",
+  "author": "xingchenpu1029-sketch",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xingchenpu1029-sketch/dsh-work-lean-preset.git"
+  },
+  "homepage": "https://github.com/xingchenpu1029-sketch/dsh-work-lean-preset#readme",
+  "bugs": {
+    "url": "https://github.com/xingchenpu1029-sketch/dsh-work-lean-preset/issues"
+  },
+  "type": "module",
+  "main": "./index.mjs",
+  "description": "High-efficiency Lean PTC preset, multi-plugin tool governance & KV-cache anti-churn shield, cold-start storage concurrency tuning, /lean diagnostics, and zero-polling SSE Session Relay for DeepSeek Harness (DSH).",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "ptc",
+    "performance",
+    "kv-cache",
+    "session-relay",
+    "tool-governance"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check index.mjs && node --check guard.mjs && node --check tool-governance.mjs && node --check relay-core.mjs && node --check diagnostics.mjs && node --check client.js"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./client": "./client.js",
+    "./guard.mjs": "./guard.mjs",
+    "./tool-governance.mjs": "./tool-governance.mjs",
+    "./relay-core.mjs": "./relay-core.mjs",
+    "./diagnostics.mjs": "./diagnostics.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "client.js",
+    "guard.mjs",
+    "tool-governance.mjs",
+    "relay-core.mjs",
+    "diagnostics.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "LICENSE",
+    "README.md"
+  ],
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
