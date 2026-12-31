@@ -1,4 +1,4 @@
-# dsh-work-lean-preset (`v3.0.0`)
+# dsh-work-lean-preset (`v3.0.1`)
 
 **DSH Lean PTC & Performance Suite** — A lightweight, zero-bloat DeepSeek Harness (DSH) plugin engineered to keep DSH **fast on cold start**, **smooth with 30–100+ installed plugins**, and **razor-sharp during long coding sessions**.
 
@@ -26,8 +26,8 @@ Verified live on DeepSeek Harness Desktop (`0.3.0-rc.5` / Electron `44.11.5` / N
 ## Core Capabilities
 
 ### 1. Cold-Start & Multi-Plugin Scalability
-- **Storage & Indexing Concurrency Tuning**: Raises DSH `session-persistence-jsonl` `listConcurrency` (`3 → 16`) and `workspace` `indexConcurrency` (`4 → 16`), cutting multi-hundred-session header scan time by >2×.
-- **Checkpoint Write Throttling**: Tunes `session-projection-cache` (`writeEveryEvents: 300`, `writeIntervalMs: 8000`) to cut mid-turn ~1 MB JSON disk rewrites by ~35% while keeping mandatory `turn/end` and disposal durability intact.
+- **Hot-Install-Safe by Default (`v3.0.1`)**: Default `cordis.patch.yml` never modifies DSH's core storage rows (`session-persistence-jsonl`, `workspace`, `session-projection-cache`), so installing or upgrading while active sessions/subagents are running will **never** unmount `sessionController`.
+- **Optional Storage Concurrency Tuning**: For installations with 500+ sessions, [`optional-coldstart.patch.yml`](./optional-coldstart.patch.yml) provides opt-in `listConcurrency: 16`, `indexConcurrency: 16`, and checkpoint throttling (`writeEveryEvents: 300`, `writeIntervalMs: 8000`) to add to your profile `cordis.patch.yml` before a clean restart.
 - **Non-Blocking Client Delivery**: Omits `dsh.client.immediately`, ensuring the client overlay never blocks shell `<head>` bootstrap.
 - **Zero-Boot-Cost Profiler & Safe Orphan Cleaner (`/lean`)**: On-demand audit of plugin count, heaviest client bundles, `immediately: true` blockers, tool token footprint, and safe orphan `session_projcache` cleanup (fail-safe against empty/unmounted session dirs and live sessions).
 
@@ -109,7 +109,8 @@ All options can be overridden in your DSH profile's `cordis.patch.yml`:
 
 ```text
 dsh-work-lean-preset/
-├── cordis.patch.yml       # Storage concurrency, work-relay, work-ptc & compaction tuning
+├── cordis.patch.yml             # Hot-install-safe work-relay, work-ptc & compaction tuning
+├── optional-coldstart.patch.yml # Optional storage concurrency tuning (for 500+ sessions, apply before restart)
 ├── index.mjs              # Host service: O(1) incremental cache, SSE push, /handover & /lean
 ├── client.js              # Zero-polling SSE reactive Session Relay UI overlay
 ├── guard.mjs              # Re-entrancy-safe preset tool guard & lazy telemetry bridge
@@ -126,11 +127,11 @@ dsh-work-lean-preset/
 
 ## 中文说明
 
-`dsh-work-lean-preset` v3.0.0 是一套面向 **DeepSeek Harness (DSH)** 的轻量、无臃肿全链路性能优化插件，聚焦 **冷启动提速**、**多插件（30–100+）流畅运行**、**轻量 PTC 干活效率** 与 **满血接力（Session Relay）**：
+`dsh-work-lean-preset` v3.0.1 是一套面向 **DeepSeek Harness (DSH)** 的轻量、无臃肿全链路性能优化插件，聚焦 **热安装零中断**、**多插件（30–100+）流畅运行**、**轻量 PTC 干活效率** 与 **满血接力（Session Relay）**：
 
-1. **冷启动与多插件流畅度**：
-   - 提升 `session-persistence-jsonl`（`listConcurrency: 16`）与 `workspace`（`indexConcurrency: 16`）并发，适度节流 `session-projection-cache` 中途写盘（不影响每轮结束与关闭强制落盘），并移除自身 `immediately: true` 避免阻塞前端 `<head>`。
-   - 内置 `/lean doctor`（冷启动、重型前端包、`immediately: true` 阻塞源、工具分布体检）与 `/lean clean`（安全清理已删会话残留的孤儿投影缓存）。
+1. **热安装安全与冷启动多插件体检**：
+   - `v3.0.1` 默认 `cordis.patch.yml` 不再改动 `session-persistence-jsonl` / `workspace` / `session-projection-cache` 三个宿主底层存储行，**即使正在跑多个子代理会话时热安装插件，也不会触发 `sessionController is unavailable` 短暂掉线**；500+ 历史会话用户如需进一步压榨冷启动，可按需将 [`optional-coldstart.patch.yml`](./optional-coldstart.patch.yml) 合入个人 profile 后重启。
+   - 移除自身 `immediately: true` 避免阻塞前端 `<head>`；内置 `/lean doctor`（冷启动、重型前端包、`immediately: true` 阻塞源、工具分布体检）与 `/lean clean`（安全清理已删会话残留的孤儿投影缓存）。
 2. **多插件工具治理与 KV 缓存防抖（`work-ptc`）**：
    - 内置按命名空间限流（单命名空间默认上限 24、第三方工具总上限 64）与通配符白/黑名单引擎，实测在 37 插件 / 315 工具环境中将 `work-ptc` 稳定压至 **63 个核心工具**（每轮省 **~41.1k tokens**）。
    - 修复 `tools/change` 同步重入风暴，彻底锁死后台 MCP 闪断重连导致的 `tools:sdk` 重复拼接与 KV 缓存失效；同时将 PTC 子调用并发提升至 **16 路**。

@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-work-lean-preset",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "license": "MIT",
   "author": "xingchenpu1029-sketch",
   "repository": {
@@ -49,6 +49,7 @@
     "relay-core.mjs",
     "diagnostics.mjs",
     "cordis.patch.yml",
+    "optional-coldstart.patch.yml",
     "locale/*.json",
     "icon.svg",
     "LICENSE",

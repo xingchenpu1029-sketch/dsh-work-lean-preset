@@ -1,4 +1,4 @@
-/*! @local/dsh-work-lean-preset v3.0.0 — Zero-Polling SSE Reactive Session Relay Overlay */
+/*! @local/dsh-work-lean-preset v3.0.1 — Zero-Polling SSE Reactive Session Relay Overlay */
 ;(function () {
   window.__ModuleLoader__.load({
     id: '@local/dsh-work-lean-preset',

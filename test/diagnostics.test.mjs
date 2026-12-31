@@ -117,3 +117,10 @@ test('scans installed plugins and formats concise /lean reports', async () => {
     await fs.rm(tmp, { recursive: true, force: true });
   }
 });
+
+test('default cordis.patch.yml never patches core storage rows (hot-install safety)', async () => {
+  const patchText = await fs.readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(patchText, /^\s*-\s*id:\s*session-persistence-jsonl\b/m);
+  assert.doesNotMatch(patchText, /^\s*-\s*id:\s*workspace\b/m);
+  assert.doesNotMatch(patchText, /^\s*-\s*id:\s*session-projection-cache\b/m);
+});

@@ -1,0 +1,25 @@
+# Optional Cold-Start Storage Concurrency Patch (DSH >= 0.3.0-rc.5, JSONL backend)
+#
+# Why this is opt-in (since v3.0.1):
+# Patching `session-persistence-jsonl`, `workspace`, or `session-projection-cache` inside a
+# bundle's default `cordis.patch.yml` causes Cordis live reload (`recomposeProfile`) to dispose
+# and remount the session/workspace services immediately on install, temporarily making
+# `sessionController` unavailable if active sessions or subagents are running.
+#
+# If you have 500+ historical sessions and want faster cold startup, copy these 3 blocks into
+# your DSH profile's `cordis.patch.yml` (`~/.dsh/profiles/desktop/cordis.patch.yml`) while no
+# sessions are running, then restart DSH Desktop cleanly.
+
+- id: session-persistence-jsonl
+  config:
+    root: !!js dshHomePath('sessions')
+    listConcurrency: 16
+
+- id: workspace
+  config:
+    indexConcurrency: 16
+
+- id: session-projection-cache
+  config:
+    writeEveryEvents: 300
+    writeIntervalMs: 8000

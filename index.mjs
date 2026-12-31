@@ -1,5 +1,5 @@
 /**
- * @local/dsh-work-lean-preset (v3.0.0) — Host Performance & Session Relay Service.
+ * @local/dsh-work-lean-preset (v3.0.1) — Host Performance & Session Relay Service.
  *
  * Zero-overhead host runtime:
  *   - O(1) incremental session metrics cache updated on `session/event` (ZERO per-poll log rescans).
@@ -39,7 +39,7 @@ import {
 } from './relay-core.mjs';
 
 export const name = 'work-relay';
-export const version = '3.0.0';
+export const version = '3.0.1';
 export const inject = [
   'agents',
   'sessions',

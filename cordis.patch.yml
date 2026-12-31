@@ -1,31 +1,21 @@
-# @local/dsh-work-lean-preset (v3.0.0)
-# Full-stack DSH performance, high-plugin-count scalability, lean PTC preset & zero-polling Session Relay.
+# @local/dsh-work-lean-preset (v3.0.1)
+# Hot-install-safe Lean PTC preset, multi-plugin tool governance & KV-cache anti-churn shield,
+# /lean diagnostics & orphan cache hygiene, and zero-polling SSE Session Relay.
 #
 # What this patch configures (100% reversible by disabling/uninstalling this plugin):
-#   1) Host cold-start & storage concurrency tuning (session header scan, workspace indexing, checkpoint throttling).
-#   2) `work-relay` host service (O(1) incremental metrics, SSE push, /handover & /lean diagnostics, auto default-workspace).
-#   3) `work-ptc` ("轻量干活模式 · PTC"): multi-plugin tool governance & KV-cache anti-churn shield,
+#   1) `work-relay` host service (O(1) incremental metrics, SSE push, /handover & /lean diagnostics, auto default-workspace).
+#   2) `work-ptc` ("轻量干活模式 · PTC"): multi-plugin tool governance & KV-cache anti-churn shield,
 #      16-way parallel PTC sub-calls, tighter search/pruner caps, and tuned DeepSeek V4.x compaction (220k).
-#   4) Shipped `ptc` and `standard` presets: tuned DeepSeek V4.x compaction (240k instead of 550k).
+#   3) Shipped `ptc` and `standard` presets: tuned DeepSeek V4.x compaction (240k instead of 550k).
+#
+# Hot-install safety (v3.0.1): intentionally does NOT patch core host storage rows
+# (`session-persistence-jsonl`, `workspace`, `session-projection-cache`) so installing or upgrading
+# while sessions/subagents are running will NEVER unmount `sessionController`.
+# Optional cold-start storage concurrency tuning lives in `optional-coldstart.patch.yml`.
 #
 # Strictly scoped: never modifies third-party plugins, bot/chat presets, or user AGENTS.md rules.
 
-# ── 1. Host Cold-Start & Multi-Session Storage Concurrency Tuning ──────────
-- id: session-persistence-jsonl
-  config:
-    root: !!js dshHomePath('sessions')
-    listConcurrency: 16
-
-- id: workspace
-  config:
-    indexConcurrency: 16
-
-- id: session-projection-cache
-  config:
-    writeEveryEvents: 300
-    writeIntervalMs: 8000
-
-# ── 2. Host Relay/Diagnostics Service & Lean PTC Work Preset ───────────────
+# ── 1. Host Relay/Diagnostics Service & Lean PTC Work Preset ───────────────
 - insert:
     - id: work-relay
       name: '@local/dsh-work-lean-preset'
@@ -210,7 +200,7 @@
               maxToolsPerNamespace: 24
               maxExtraToolsTotal: 64
 
-# ── 3. Tuned DeepSeek V4.x Compaction for Shipped `ptc` & `standard` ───────
+# ── 2. Tuned DeepSeek V4.x Compaction for Shipped `ptc` & `standard` ───────
 - id: preset-ptc
   name: '@deepseek-ai/dsh-agent-preset'
   config:
