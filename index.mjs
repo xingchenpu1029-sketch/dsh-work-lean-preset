@@ -1,5 +1,5 @@
 /**
- * @local/dsh-work-lean-preset (v3.0.1) — Host Performance & Session Relay Service.
+ * @local/dsh-work-lean-preset (v3.1.0) — Host Performance & Session Relay Service.
  *
  * Zero-overhead host runtime:
  *   - O(1) incremental session metrics cache updated on `session/event` (ZERO per-poll log rescans).
@@ -39,7 +39,7 @@ import {
 } from './relay-core.mjs';
 
 export const name = 'work-relay';
-export const version = '3.0.1';
+export const version = '3.1.0';
 export const inject = [
   'agents',
   'sessions',
@@ -260,6 +260,7 @@ export function apply(ctx, userConfig = {}) {
   const countdownTimers = new Map();
   const snoozeMap = new Map();
   const relayedSessions = new Set();
+  const successorByOldId = new Map();
   const recentCompletions = [];
   const inFlight = new Set();
   const activeCommands = new Set();
@@ -268,6 +269,7 @@ export function apply(ctx, userConfig = {}) {
   const metricsCache = new Map();
   const seedingPromises = new Map();
   const sseClients = new Set();
+  const bridgeListeners = new Set();
 
   const telemetry = {
     version,
@@ -315,6 +317,17 @@ export function apply(ctx, userConfig = {}) {
   /** Push lightweight state event to all connected SSE overlays immediately. */
   function broadcastSse(reason = 'update', extraSessionId = null) {
     stateRevision += 1;
+    if (bridgeListeners.size > 0) {
+      const ev = {
+        reason,
+        sessionId: extraSessionId,
+        active: [...activeRelays.values()],
+        completions: [...recentCompletions],
+      };
+      for (const fn of [...bridgeListeners]) {
+        try { fn(ev); } catch {}
+      }
+    }
     if (sseClients.size === 0) return;
     const payload = JSON.stringify({
       ...buildPublicStateSnapshot(),
@@ -713,6 +726,7 @@ export function apply(ctx, userConfig = {}) {
         }
 
         relayedSessions.add(sessionId);
+        successorByOldId.set(sessionId, newSessionId);
         snoozeMap.delete(sessionId);
         activeRelays.delete(sessionId);
 
@@ -1059,6 +1073,44 @@ export function apply(ctx, userConfig = {}) {
     return op;
   };
 
+  function resolveLatestSuccessor(sessionId) {
+    let cur = sessionId;
+    const seen = new Set([cur]);
+    for (let i = 0; i < 12; i++) {
+      const next = successorByOldId.get(cur);
+      if (!next || seen.has(next)) break;
+      seen.add(next);
+      cur = next;
+    }
+    return cur === sessionId ? null : cur;
+  }
+
+  function isRelayBusy(sessionId) {
+    const active = activeRelays.get(sessionId);
+    if (active) {
+      return {
+        busy: true,
+        kind: active.status === 'countdown' ? 'countdown' : 'relaying',
+        status: active.status,
+        stage: active.stage || null,
+        stageLabel: active.stageLabel || null,
+        nextTitle: active.nextTitle || null,
+        relayId: active.relayId || null,
+      };
+    }
+    if (countdownTimers.has(sessionId)) {
+      return { busy: true, kind: 'countdown', status: 'countdown', stage: 'countdown', stageLabel: '准备接力换班…' };
+    }
+    if (evalTimers.has(sessionId)) {
+      return { busy: true, kind: 'pending_eval', status: 'pending_eval', stage: 'pending_eval', stageLabel: '正在评估是否接力…' };
+    }
+    const successorSessionId = resolveLatestSuccessor(sessionId);
+    if (successorSessionId || relayedSessions.has(sessionId)) {
+      return { busy: false, relayed: true, successorSessionId };
+    }
+    return { busy: false, relayed: false, successorSessionId: null };
+  }
+
   const bridgeApi = {
     version,
     getConfig: () => config,
@@ -1068,6 +1120,18 @@ export function apply(ctx, userConfig = {}) {
     inspectSession: loadFullSessionForHandover,
     inspectLiveMetrics,
     getDiagnostics: buildDiagnosticsPayload,
+    isRelayBusy,
+    getSuccessor: resolveLatestSuccessor,
+    getRelayState: () => ({
+      active: [...activeRelays.values()],
+      completions: [...recentCompletions],
+      evalPendingIds: [...evalTimers.keys()],
+    }),
+    subscribe: (listener) => {
+      if (typeof listener !== 'function') return () => {};
+      bridgeListeners.add(listener);
+      return () => { bridgeListeners.delete(listener); };
+    },
   };
 
   // Mount HTTP routes (state, SSE events, diagnostics, actions)
@@ -1228,6 +1292,7 @@ export function apply(ctx, userConfig = {}) {
         try { client.end(); } catch {}
       }
       sseClients.clear();
+      bridgeListeners.clear();
       if (globalThis[RELAY_BRIDGE_KEY] === bridgeApi) {
         delete globalThis[RELAY_BRIDGE_KEY];
       }

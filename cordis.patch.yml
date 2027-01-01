@@ -1,12 +1,12 @@
-# @local/dsh-work-lean-preset (v3.0.1)
+# @local/dsh-work-lean-preset (v3.1.0)
 # Hot-install-safe Lean PTC preset, multi-plugin tool governance & KV-cache anti-churn shield,
 # /lean diagnostics & orphan cache hygiene, and zero-polling SSE Session Relay.
 #
 # What this patch configures (100% reversible by disabling/uninstalling this plugin):
 #   1) `work-relay` host service (O(1) incremental metrics, SSE push, /handover & /lean diagnostics, auto default-workspace).
 #   2) `work-ptc` ("轻量干活模式 · PTC"): multi-plugin tool governance & KV-cache anti-churn shield,
-#      16-way parallel PTC sub-calls, tighter search/pruner caps, and tuned DeepSeek V4.x compaction (220k).
-#   3) Shipped `ptc` and `standard` presets: tuned DeepSeek V4.x compaction (240k instead of 550k).
+#      16-way parallel PTC sub-calls, tighter search/pruner caps, and tuned DeepSeek V4.x compaction (700k, relay before compaction at 620k).
+#   3) Shipped `ptc` and `standard` presets: tuned DeepSeek V4.x compaction (700k on 1M window).
 #
 # Hot-install safety (v3.0.1): intentionally does NOT patch core host storage rows
 # (`session-persistence-jsonl`, `workspace`, `session-projection-cache`) so installing or upgrading
@@ -21,7 +21,7 @@
       name: '@local/dsh-work-lean-preset'
       config:
         workspaceScope: default
-        contextThresholdTokens: 180000
+        contextThresholdTokens: 620000
         compactionThresholdCount: 1
         countdownSeconds: 8
     - id: preset-work-ptc
@@ -29,7 +29,7 @@
       config:
         id: work-ptc
         name: 轻量干活模式（PTC）
-        description: 干活专用高效 PTC：多插件工具按命名空间治理与防 KV 缓存抖动、16 路并行 PTC 子调用、精细化输出裁剪与 DeepSeek V4 220k 压缩、配合 /lean 体检与满血接力。
+        description: 干活专用高效 PTC：多插件工具按命名空间治理与防 KV 缓存抖动、16 路并行 PTC 子调用、精细化输出裁剪与 DeepSeek V4 700k 压缩（620k 主动满血接力）、配合 /lean 体检。
         order: 2
         plugins:
           - id: persona
@@ -105,25 +105,25 @@
                   modelPolicies:
                     - provider: opencode-go
                       model: deepseek-v4.1-flash
-                      thresholdRatio: 0.22
+                      thresholdRatio: 0.70
                       headroomTokens: 32768
                       retainTokens: 32768
                       maxTokens: 32768
                     - provider: opencode-go
                       model: deepseek-v4-pro
-                      thresholdRatio: 0.22
+                      thresholdRatio: 0.70
                       headroomTokens: 32768
                       retainTokens: 32768
                       maxTokens: 32768
                     - provider: deepseek
                       model: deepseek-v4.1-flash
-                      thresholdRatio: 0.22
+                      thresholdRatio: 0.70
                       headroomTokens: 32768
                       retainTokens: 32768
                       maxTokens: 32768
                     - provider: deepseek
                       model: deepseek-v4-pro
-                      thresholdRatio: 0.22
+                      thresholdRatio: 0.70
                       headroomTokens: 32768
                       retainTokens: 32768
                       maxTokens: 32768
@@ -278,25 +278,25 @@
               modelPolicies:
                 - provider: opencode-go
                   model: deepseek-v4.1-flash
-                  thresholdRatio: 0.24
+                  thresholdRatio: 0.70
                   headroomTokens: 32768
                   retainTokens: 32768
                   maxTokens: 32768
                 - provider: opencode-go
                   model: deepseek-v4-pro
-                  thresholdRatio: 0.24
+                  thresholdRatio: 0.70
                   headroomTokens: 32768
                   retainTokens: 32768
                   maxTokens: 32768
                 - provider: deepseek
                   model: deepseek-v4.1-flash
-                  thresholdRatio: 0.24
+                  thresholdRatio: 0.70
                   headroomTokens: 32768
                   retainTokens: 32768
                   maxTokens: 32768
                 - provider: deepseek
                   model: deepseek-v4-pro
-                  thresholdRatio: 0.24
+                  thresholdRatio: 0.70
                   headroomTokens: 32768
                   retainTokens: 32768
                   maxTokens: 32768
@@ -439,25 +439,25 @@
               modelPolicies:
                 - provider: opencode-go
                   model: deepseek-v4.1-flash
-                  thresholdRatio: 0.24
+                  thresholdRatio: 0.70
                   headroomTokens: 32768
                   retainTokens: 32768
                   maxTokens: 32768
                 - provider: opencode-go
                   model: deepseek-v4-pro
-                  thresholdRatio: 0.24
+                  thresholdRatio: 0.70
                   headroomTokens: 32768
                   retainTokens: 32768
                   maxTokens: 32768
                 - provider: deepseek
                   model: deepseek-v4.1-flash
-                  thresholdRatio: 0.24
+                  thresholdRatio: 0.70
                   headroomTokens: 32768
                   retainTokens: 32768
                   maxTokens: 32768
                 - provider: deepseek
                   model: deepseek-v4-pro
-                  thresholdRatio: 0.24
+                  thresholdRatio: 0.70
                   headroomTokens: 32768
                   retainTokens: 32768
                   maxTokens: 32768

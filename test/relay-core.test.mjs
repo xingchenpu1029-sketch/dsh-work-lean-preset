@@ -79,8 +79,11 @@ test('O(1) incremental metrics tracking matches full log analysis and computes K
   const elig = isEligibleSession(header, metricsToEligibilityAnalysis(inc), DEFAULT_RELAY_CONFIG, '/ws/default');
   assert.equal(elig.eligible, true);
 
-  const fatigue = evaluateFatigue(metricsToEligibilityAnalysis(inc), null, DEFAULT_RELAY_CONFIG);
-  assert.equal(fatigue.shouldRelay, true);
+  const lowFatigue = evaluateFatigue(metricsToEligibilityAnalysis(inc), null, DEFAULT_RELAY_CONFIG);
+  assert.equal(lowFatigue.shouldRelay, false);
+
+  const highFatigue = evaluateFatigue({ ...metricsToEligibilityAnalysis(inc), latestContextTokens: 625000 }, null, DEFAULT_RELAY_CONFIG);
+  assert.equal(highFatigue.shouldRelay, true);
 });
 
 test('preset safety exclusions block bot/chat presets even under scope=all', () => {

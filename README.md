@@ -38,13 +38,13 @@ Verified live on DeepSeek Harness Desktop (`0.3.0-rc.5` / Electron `44.11.5` / N
   - `tool-registry-ptc`: **16-way parallel PTC sub-calls** (`maxParallelSubCalls: 16`, up from 10).
   - `tool-fs-search`: bounded `globMaxResults: 120` & `grepMaxMatches: 180` to avoid runaway dumps.
   - `tool-result-pruner`: sharper `6144` char threshold (`3072` head / `1024` tail).
-  - `compaction-basic`: DeepSeek V4.x tuned compaction at **220k** (`work-ptc`) and **240k** (`ptc` / `standard`, `32k` retain floor) across `opencode-go` and `deepseek` providers without affecting 128k models.
+  - `compaction-basic`: DeepSeek V4.x tuned compaction at **700k** (`work-ptc` / `ptc` / `standard`, `32k` retain floor) across `opencode-go` and `deepseek` providers without affecting 128k models.
 
 ### 3. Zero-Polling SSE Session Relay ("满血接力")
 - **O(1) Incremental Metrics Cache**: Tracks tokens, peak context, compactions, turns, and **KV prompt cache hit rate** incrementally on `session/event` with automatic eviction on `session/disposed` — zero repeated full-log `readEvents()` scans.
 - **Real-Time SSE Overlay (`/work-relay/events`)**: Instant push updates for countdown, progress stages, and completion auto-switch; **0 idle HTTP polls/min**.
 - **Portable Workspace Scoping**: Auto-detects DSH's default workspace (`workspaceScope: 'default'`) cross-platform (Windows / macOS / Linux) with zero hardcoded user paths, while keeping strict preset safety exclusions (`qq-chat-v2`, `bili-whale`, `su-standard-v2`, `chat`, `minimal`, `cordis`, subagents).
-- **Seamless Handover**: When an idle work session hits `>= 180k tokens` or `>= 1 compaction`, shows an 8-second countdown card (confirm / snooze / cancel; auto-cancels if you type), distills a high-density handoff brief (with deterministic fallback + disk backup under `~/.dsh/state/work-relay/handoffs/`), opens `Original Title #2`, auto-switches the active tab, and natively archives the old session.
+- **Seamless Handover**: When an idle work session hits `>= 620k tokens` (just before 700k auto-compaction) or `>= 1 compaction`, shows an 8-second countdown card (confirm / snooze / cancel; auto-cancels if you type), distills a high-density handoff brief (with deterministic fallback + disk backup under `~/.dsh/state/work-relay/handoffs/`), opens `Original Title #2`, auto-switches the active tab, and natively archives the old session.
 
 ---
 
@@ -90,7 +90,7 @@ All options can be overridden in your DSH profile's `cordis.patch.yml`:
   config:
     workspaceScope: default      # 'default' | 'all' | 'list'
     workspacePaths: []           # Used when workspaceScope is 'list'
-    contextThresholdTokens: 180000
+    contextThresholdTokens: 620000
     compactionThresholdCount: 1
     countdownSeconds: 8
 

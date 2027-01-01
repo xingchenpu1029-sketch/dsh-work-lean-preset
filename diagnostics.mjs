@@ -390,7 +390,7 @@ export function formatLeanReport({
   lines.push(`### ⚡ DSH 轻量 PTC 状态面板（v${version}）`);
   if (sessionMetrics) {
     const ctxK = Math.round((sessionMetrics.latestContextTokens || 0) / 1000);
-    const limK = Math.round((relayConfig?.contextThresholdTokens || 180000) / 1000);
+    const limK = Math.round((relayConfig?.contextThresholdTokens || 620000) / 1000);
     const hitPct = sessionMetrics.cacheHitRate !== null && sessionMetrics.cacheHitRate !== undefined
       ? `${Math.round(sessionMetrics.cacheHitRate * 100)}%`
       : 'N/A';
